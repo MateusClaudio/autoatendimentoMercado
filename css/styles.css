@@ -1,0 +1,28 @@
+* {
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes scanLine {
+  0%, 100% { top: 16%; }
+  50% { top: 84%; }
+}
+
+.scanner-laser {
+  animation: scanLine 2.2s ease-in-out infinite;
+}
+
+/* Barra de rolagem discreta */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 8px;
+}

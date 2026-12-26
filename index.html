@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caixa Rápido Pix • Autoatendimento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="h-screen w-screen overflow-hidden bg-slate-50 flex flex-col select-none">
+
+  <!-- Header Corporativo Fullscreen (Modo Kiosk) -->
+  <header class="bg-slate-900 text-white px-5 md:px-8 py-3.5 flex items-center justify-between shrink-0 shadow-md z-10">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-slate-950 text-xl shadow-sm">
+        M
+      </div>
+      <div>
+        <h1 id="store-name-header" class="text-base md:text-lg font-extrabold tracking-tight leading-none">SUPERMERCADO BAIRRO</h1>
+        <p class="text-xs text-slate-400 mt-1">Autoatendimento Express • Exclusivo Pix</p>
+      </div>
+    </div>
+
+    <!-- Atalho discreto de navegação entre etapas para demonstração -->
+    <div class="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/80">
+      <button onclick="goToScreen('welcome')" id="nav-welcome" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">1. Início</button>
+      <button onclick="goToScreen('scanner')" id="nav-scanner" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">2. Carrinho</button>
+      <button onclick="goToScreen('pix')" id="nav-pix" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">3. Pix</button>
+      <button onclick="goToScreen('success')" id="nav-success" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">4. NFC-e</button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        SEFAZ-BA Online
+      </span>
+      <button onclick="toggleFullscreen()" title="Tela Cheia" class="text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
+        ⛶
+      </button>
+      <span id="clock" class="text-xs md:text-sm font-mono text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg">20:36</span>
+    </div>
+  </header>
+
+  <!-- TELA 1: BOAS-VINDAS (MODO DESCANSO / KIOSK) -->
+  <section id="screen-welcome" class="screen flex-1 flex flex-col items-center justify-center p-6 md:p-12 text-center bg-gradient-to-b from-white to-slate-100 overflow-y-auto">
+    <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold uppercase tracking-wide mb-6">
+      <span>⚡</span> Sem filas para compras rápidas
+    </div>
+
+    <h2 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight max-w-3xl leading-tight">
+      Passe suas compras e pague com Pix em segundos
+    </h2>
+
+    <p class="text-slate-500 text-base sm:text-lg md:text-xl max-w-2xl mt-5">
+      Simples, rápido e seguro. Aponte o código de barras na câmera, pague pelo celular e receba sua Nota Fiscal na hora.
+    </p>
+
+    <div class="grid grid-cols-3 gap-4 md:gap-6 max-w-3xl w-full my-10">
+      <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 font-extrabold flex items-center justify-center mx-auto mb-3 text-xl">1</div>
+        <p class="text-sm md:text-base font-bold text-slate-800">Bipe os itens</p>
+        <p class="text-xs text-slate-400 mt-1">Na câmera do tablet</p>
+      </div>
+      <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 font-extrabold flex items-center justify-center mx-auto mb-3 text-xl">2</div>
+        <p class="text-sm md:text-base font-bold text-slate-800">Escaneie o Pix</p>
+        <p class="text-xs text-slate-400 mt-1">Valor já preenchido</p>
+      </div>
+      <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 font-extrabold flex items-center justify-center mx-auto mb-3 text-xl">3</div>
+        <p class="text-sm md:text-base font-bold text-slate-800">Nota Digital</p>
+        <p class="text-xs text-slate-400 mt-1">QR Code ou WhatsApp</p>
+      </div>
+    </div>
+
+    <button onclick="startNewOrder()" class="group relative inline-flex items-center justify-center gap-4 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-xl md:text-2xl px-12 py-6 rounded-2xl shadow-xl shadow-emerald-500/25 transition-all cursor-pointer">
+      <span>TOQUE AQUI PARA INICIAR</span>
+      <span class="transition-transform group-hover:translate-x-1.5">→</span>
+    </button>
+  </section>
+
+  <!-- TELA 2: LEITURA DE PRODUTOS (CÂMERA + CARRINHO) -->
+  <section id="screen-scanner" class="screen hidden flex-1 grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+    
+    <!-- Coluna Esquerda: Simulador de Câmera + Leitor -->
+    <div class="md:col-span-5 bg-slate-900 p-6 md:p-8 flex flex-col justify-between text-white border-r border-slate-800 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs md:text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            Leitor Óptico Ativo
+          </span>
+          <span class="text-xs text-slate-400">HID / Câmera</span>
+        </div>
+
+        <!-- Visor Simulado da Câmera -->
+        <div class="relative h-48 md:h-56 bg-slate-950 rounded-2xl border-2 border-emerald-500/70 overflow-hidden flex flex-col items-center justify-center p-4 shadow-inner">
+          <div class="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-emerald-400 rounded-tl"></div>
+          <div class="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-emerald-400 rounded-tr"></div>
+          <div class="absolute bottom-3.5 left-3.5 w-6 h-6 border-b-2 border-l-2 border-emerald-400 rounded-bl"></div>
+          <div class="absolute bottom-3.5 right-3.5 w-6 h-6 border-b-2 border-r-2 border-emerald-400 rounded-br"></div>
+
+          <div class="scanner-laser absolute left-5 right-5 h-0.5 bg-amber-400 shadow-[0_0_8px_#FBBF24]"></div>
+
+          <div class="flex items-center gap-1.5 opacity-75">
+            <div class="w-1 h-16 bg-white"></div><div class="w-0.5 h-16 bg-white"></div><div class="w-1.5 h-16 bg-white"></div>
+            <div class="w-0.5 h-16 bg-white"></div><div class="w-1 h-16 bg-white"></div><div class="w-2 h-16 bg-white"></div>
+            <div class="w-0.5 h-16 bg-white"></div><div class="w-1 h-16 bg-white"></div><div class="w-0.5 h-16 bg-white"></div>
+            <div class="w-1.5 h-16 bg-white"></div><div class="w-1 h-16 bg-white"></div><div class="w-0.5 h-16 bg-white"></div>
+          </div>
+          <p id="scanner-feedback" class="text-xs md:text-sm font-medium text-slate-300 mt-4 text-center">
+            Aponte o código de barras ou simule abaixo
+          </p>
+        </div>
+
+        <!-- Painel de Simulação Rápida para Demonstração -->
+        <div class="mt-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+            ⚡ Simular Bip de Produto (Toque para adicionar):
+          </p>
+          <div class="grid grid-cols-2 gap-2.5" id="quick-scan-buttons"></div>
+        </div>
+      </div>
+
+      <!-- Input para leitor USB/Bluetooth real + Botão Cancelar -->
+      <div class="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+        <button onclick="goToScreen('welcome')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold text-slate-300 transition cursor-pointer">
+          ← Cancelar Compra
+        </button>
+        <form onsubmit="handleManualBarcode(event)" class="flex items-center gap-2">
+          <input id="barcode-input" type="text" placeholder="Digitar EAN..." class="w-32 md:w-36 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs md:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs md:text-sm font-semibold text-slate-200 cursor-pointer">OK</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Coluna Direita: Lista de Produtos & Total -->
+    <div class="md:col-span-7 bg-white p-6 md:p-8 flex flex-col justify-between overflow-hidden">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Seu Carrinho</h2>
+          <p id="cart-count" class="text-xs md:text-sm text-slate-500">0 itens adicionados</p>
+        </div>
+        <button onclick="toggleCpfModal()" id="cpf-badge" class="text-xs md:text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition cursor-pointer">
+          + CPF na Nota
+        </button>
+      </div>
+
+      <!-- Lista de Itens -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1"></div>
+
+      <!-- Rodapé Totalizador -->
+      <div class="pt-4 border-t border-slate-200 space-y-3.5">
+        <div class="bg-slate-900 text-white px-6 py-5 rounded-2xl flex items-center justify-between">
+          <div>
+            <p class="text-xs md:text-sm font-semibold uppercase tracking-wider text-slate-400">Total a Pagar</p>
+            <p class="text-xs text-slate-400">Pagamento instantâneo via Pix</p>
+          </div>
+          <p id="cart-total" class="text-3xl md:text-4xl font-extrabold text-emerald-400 tracking-tight">R$ 0,00</p>
+        </div>
+
+        <button id="btn-checkout" onclick="goToPixScreen()" disabled class="w-full py-5 rounded-2xl font-extrabold text-lg md:text-xl transition flex items-center justify-center gap-3 bg-slate-200 text-slate-400 cursor-not-allowed">
+          <span>FINALIZAR E GERAR PIX</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 3: PAGAMENTO PIX DINÂMICO -->
+  <section id="screen-pix" class="screen hidden flex-1 grid grid-cols-1 md:grid-cols-12 p-6 md:p-12 gap-8 bg-slate-50 items-center overflow-y-auto">
+    
+    <!-- Card Esquerdo: QR Code -->
+    <div class="md:col-span-5 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center max-w-md mx-auto w-full">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-4 py-1.5 rounded-full mb-4">
+        Pix Dinâmico • Valor Exato
+      </span>
+
+      <div class="p-4 bg-white border-2 border-slate-200 rounded-2xl shadow-inner my-2">
+        <svg class="w-52 h-52 md:w-60 md:h-60 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+          <rect x="5" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="12" y="12" width="11" height="11" rx="1"/>
+          <rect x="70" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="77" y="12" width="11" height="11" rx="1"/>
+          <rect x="5" y="70" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="12" y="77" width="11" height="11" rx="1"/>
+          <rect x="38" y="8" width="8" height="8"/><rect x="52" y="8" width="8" height="16"/>
+          <rect x="38" y="24" width="8" height="14"/><rect x="8" y="38" width="14" height="8"/>
+          <rect x="28" y="42" width="16" height="8"/><rect x="50" y="38" width="12" height="12"/>
+          <rect x="68" y="40" width="10" height="8"/><rect x="84" y="38" width="10" height="16"/>
+          <rect x="38" y="56" width="8" height="14"/><rect x="52" y="58" width="14" height="8"/>
+          <rect x="72" y="60" width="8" height="14"/><rect x="86" y="62" width="8" height="12"/>
+          <rect x="38" y="78" width="14" height="8"/><rect x="58" y="74" width="10" height="18"/>
+          <rect x="74" y="82" width="18" height="10"/>
+        </svg>
+      </div>
+
+      <p class="text-base md:text-lg font-bold text-slate-800 mt-3">Valor da compra: <span id="pix-amount" class="text-emerald-600">R$ 0,00</span></p>
+      <p class="text-xs md:text-sm text-slate-400 mt-1">Expira em <span id="pix-timer" class="font-mono font-semibold text-slate-600">04:59</span></p>
+
+      <button onclick="goToScreen('scanner')" class="mt-5 w-full py-3 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs md:text-sm font-semibold text-slate-600 transition cursor-pointer">
+        ← Voltar e alterar itens
+      </button>
+    </div>
+
+    <!-- Card Direito: Status + Botão de Simulação do Webhook -->
+    <div class="md:col-span-7 flex flex-col justify-center space-y-6 max-w-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-4 h-4 rounded-full bg-amber-400 animate-ping"></div>
+        <span class="text-sm md:text-base font-bold text-amber-600 uppercase tracking-wide">Aguardando pagamento no app do seu banco...</span>
+      </div>
+
+      <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+        Aponte a câmera do seu celular para o QR Code
+      </h2>
+      <p class="text-slate-600 text-base md:text-lg">
+        Não é necessário digitar o valor. Assim que o Pix for concluído, a tela confirmará automaticamente em até 2 segundos.
+      </p>
+
+      <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-5 space-y-2">
+        <p class="text-sm font-bold text-blue-800">🔒 Garantia Antifraude para o Mercado:</p>
+        <ul class="text-xs md:text-sm text-blue-900/80 space-y-1.5">
+          <li>• Impossível pagar valor menor que o total do carrinho.</li>
+          <li>• Não aceita agendamento ou comprovante falsificado.</li>
+          <li>• A Nota Fiscal (NFC-e) é emitida logo após a liquidação.</li>
+        </ul>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="simulatePixConfirmed()" class="w-full py-5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>⚡ SIMULAR PAGAMENTO RECEBIDO (WEBHOOK)</span>
+          <span>→</span>
+        </button>
+        <p class="text-xs text-center text-slate-400 mt-2.5">
+          Botão exclusivo do protótipo para demonstrar o retorno automático do banco.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 4: PAGAMENTO CONFIRMADO & NFC-e DIGITAL -->
+  <section id="screen-success" class="screen hidden flex-1 grid grid-cols-1 md:grid-cols-12 p-6 md:p-12 gap-8 bg-slate-50 items-center overflow-y-auto">
+    
+    <!-- Esquerda: Confirmação + Envio WhatsApp -->
+    <div class="md:col-span-7 bg-emerald-50/70 border border-emerald-200 p-8 md:p-10 rounded-3xl flex flex-col justify-between h-full max-h-[560px]">
+      <div>
+        <div class="w-20 h-20 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-4xl font-extrabold shadow-md shadow-emerald-500/30 mb-6">
+          ✓
+        </div>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Pagamento Confirmado!</h2>
+        <p id="success-summary" class="text-emerald-800 font-semibold text-base md:text-lg mt-1.5">Pix de R$ 0,00 recebido com sucesso.</p>
+
+        <!-- Campo WhatsApp -->
+        <div class="mt-8 bg-white p-5 rounded-2xl border border-emerald-200/80">
+          <label class="block text-xs md:text-sm font-bold text-slate-700 mb-2.5">
+            Receber link da Nota Fiscal no WhatsApp (Opcional):
+          </label>
+          <div class="flex gap-2.5">
+            <input id="whatsapp-input" type="tel" placeholder="(71) 99999-0000" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base text-slate-800 focus:outline-none focus:border-emerald-500" />
+            <button onclick="sendWhatsAppReceipt()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition cursor-pointer">
+              Enviar
+            </button>
+          </div>
+          <p id="zap-feedback" class="hidden text-xs md:text-sm font-semibold text-emerald-600 mt-2.5">
+            ✓ Nota fiscal enviada para o WhatsApp informado!
+          </p>
+        </div>
+      </div>
+
+      <button onclick="startNewOrder()" class="mt-8 w-full py-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-base md:text-lg transition flex items-center justify-center gap-2 cursor-pointer">
+        <span>↻ NOVA COMPRA (VOLTAR AO INÍCIO)</span>
+      </button>
+    </div>
+
+    <!-- Direita: QR Code Oficial da NFC-e -->
+    <div class="md:col-span-5 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center h-full max-h-[560px]">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Documento Auxiliar (DANFE NFC-e)</span>
+      <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">Nota Fiscal Autorizada • SEFAZ-BA</h3>
+      <span class="inline-block mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full">
+        100% Digital • Zero Papel
+      </span>
+
+      <div class="p-4 bg-white border border-slate-200 rounded-2xl my-5">
+        <svg class="w-44 h-44 md:w-48 md:h-48 text-slate-800" viewBox="0 0 100 100" fill="currentColor">
+          <rect x="5" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="12" y="12" width="11" height="11" rx="1"/>
+          <rect x="70" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="77" y="12" width="11" height="11" rx="1"/>
+          <rect x="5" y="70" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="12" y="77" width="11" height="11" rx="1"/>
+          <rect x="40" y="10" width="16" height="8"/><rect x="42" y="26" width="10" height="14"/>
+          <rect x="10" y="42" width="18" height="8"/><rect x="34" y="46" width="14" height="10"/>
+          <rect x="56" y="40" width="12" height="14"/><rect x="74" y="44" width="18" height="8"/>
+          <rect x="40" y="64" width="10" height="12"/><rect x="58" y="62" width="16" height="8"/>
+          <rect x="42" y="82" width="22" height="10"/><rect x="72" y="76" width="18" height="14"/>
+        </svg>
+      </div>
+
+      <p class="text-xs md:text-sm text-slate-500 max-w-xs">
+        Aponte a câmera do celular para consultar ou baixar o PDF oficial direto no portal da SEFAZ.
+      </p>
+      <p class="text-[11px] font-mono text-slate-400 mt-4">Chave: 2926 1212 3456 7800 0199 6500 1000 0014 8210</p>
+    </div>
+  </section>
+
+  <!-- Modal Simples de CPF na Nota -->
+  <div id="cpf-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-md shadow-2xl">
+      <h3 class="text-xl font-extrabold text-slate-900">CPF na Nota Fiscal</h3>
+      <p class="text-xs md:text-sm text-slate-500 mt-1">Opcional. Será incluído na emissão da NFC-e.</p>
+      <input id="cpf-input" type="text" maxlength="14" placeholder="000.000.000-00" class="w-full mt-4 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-lg font-mono text-slate-900 focus:outline-none focus:border-emerald-500" />
+      <div class="flex gap-3 mt-6">
+        <button onclick="toggleCpfModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-600 cursor-pointer">Cancelar</button>
+        <button onclick="saveCpf()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-extrabold text-slate-950 cursor-pointer">Confirmar CPF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
