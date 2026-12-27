@@ -3,6 +3,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+
+
 @keyframes scanLine {
   0%, 100% { top: 16%; }
   50% { top: 84%; }
